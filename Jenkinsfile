@@ -1,58 +1,41 @@
-
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = 'sharu13/demobook'
-        DOCKER_CREDENTIALS = 'dockerhub_credentials'
-    }
-
     stages {
-
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/Sharath-13/lab52.git'
+                    url: 'https://github.com/Sharath-13/lab59.git'
             }
         }
 
-        stage('Build Application') {
+        stage('Pull Docker Image') {
             steps {
-                echo 'Building the application...'
-                bat 'dir'
+                bat 'docker pull httpd:latest'
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Run Container') {
             steps {
-                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+                bat 'docker rm -f lab59-container || exit 0'
+                bat 'docker run -d -p 8081:80 --name lab59-container httpd:latest'
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Verify') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub_credentials',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
-                    )
-                ]) {
-                    bat 'docker login -u %DOCKER_USER% -p %DOCKER_PASS%'
-                    bat 'docker push %DOCKER_IMAGE%:latest'
-                    bat 'docker logout'
-                }
+                bat 'docker ps'
+                echo 'Apache container started successfully!'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Pipeline completed successfully!'
         }
-
         failure {
-            echo 'Pipeline execution failed!'
+            echo 'Pipeline failed!'
         }
     }
 }
