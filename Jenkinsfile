@@ -1,30 +1,24 @@
+```groovy
 pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/Sharath-13/lab59.git'
-            }
-        }
-
         stage('Pull Docker Image') {
             steps {
-                bat 'docker pull httpd:latest'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" pull httpd:latest'
             }
         }
 
         stage('Run Container') {
             steps {
-                bat 'docker rm -f lab59-container || exit 0'
-                bat 'docker run -d -p 8081:80 --name lab59-container httpd:latest'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f lab59-container'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run -d -p 8081:80 --name lab59-container httpd:latest'
             }
         }
 
         stage('Verify') {
             steps {
-                bat 'docker ps'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" ps'
                 echo 'Apache container started successfully!'
             }
         }
@@ -39,3 +33,4 @@ pipeline {
         }
     }
 }
+```
